@@ -1,35 +1,26 @@
-// Receive the message.
-// Validate its structure.
-// Check whether the event has already been processed.
-// Call the resume parsing service.
-// Acknowledge the message after successful processing and database persistence.
-// Handle failures through your retry and dead-letter strategy.
-
 import { prisma } from "../../../api/src/lib/prisma";
 import { createConfirmChannel } from "../infrastructure/rabbitmq";
 import { messageEventSchema } from "@repo/schema";
 import { z } from 'zod';
+import { parseResume } from "../services/resume-parser.service";
 
 
-// return true
-// if the message is already processed
-// else return false
-async function checkAlreadyProcessedMessage(extractionId: string) {
-    try{
+async function checkAlreadyProcessedMessage(extractionId: string): Promise<boolean> {
+    try {
+        // The API creates the ResumeExtraction row (status = PENDING) before
+        // publishing the outbox event, so the row always exists when we get here.
+        // We should only skip if the extraction has already SUCCEEDED.
         const result = await prisma.resumeExtraction.findFirst({
             where: {
-                id: extractionId
+                id: extractionId,
+                status: 'SUCCEEDED'
             }
-        })
+        });
 
-        if(result) {
-            return true;
-        }
-
-        return false;
+        return !!result;
     } catch(error) {
-        console.error("ERROR:", error);
-        return;
+        console.error("ERROR checking processed message:", error);
+        return false;
     }
 }
 
@@ -37,37 +28,54 @@ async function consumeResumeMessage(queue: string) {
     const channel = await createConfirmChannel();
 
     if(!channel) {
-        throw new Error('Could not create a RabbitMQ confirm channel.')
+        throw new Error('Could not create a RabbitMQ confirm channel.');
     }
 
-    try {
-        await channel.assertQueue(queue, {
-            durable: true,
-            arguments: { 'x-queue-type': 'quorum' }
-        })
+    await channel.assertQueue(queue, {
+        durable: true,
+        arguments: { 'x-queue-type': 'quorum' }
+    });
 
-        channel.prefetch(1);
+    channel.prefetch(1);
 
-        await channel.consume(queue, async function(msg) {
-            const message = z.safeParse(messageEventSchema, msg);
+    await channel.consume(queue, async function(msg) {
+        if(!msg) {
+            console.warn(`Consumer for queue "${queue}" was cancelled by the broker.`);
+            return;
+        }
 
-            // early return
-            // if validation failed
+        try {
+            // Parse the raw AMQP message content into JSON, then validate with Zod
+            const parsed = JSON.parse(msg.content.toString());
+            const message = z.safeParse(messageEventSchema, parsed);
+
             if(!message.success) {
-                return message.error.message;
+                console.error("Message validation failed:", message.error.message);
+                // Nack without requeue — malformed messages should not be retried
+                channel.nack(msg, false, false);
+                return;
             }
 
             const messageAlreadyProcessed = await checkAlreadyProcessedMessage(message.data.payload.extractionId);
 
-            // TODO: add more rigid return statement
             if(messageAlreadyProcessed) {
+                console.log(`Message ${message.data.messageId} already processed, acking.`);
+                channel.ack(msg);
                 return;
             }
 
-            
-        })
-    } catch(error) {
-        console.error(error);
-        return;
-    }
+            await parseResume(message.data);
+
+            channel.ack(msg);
+            console.log(`Message ${message.data.messageId} processed and acknowledged.`);
+        } catch(error) {
+            console.error("Error processing message:", error);
+            // Nack with requeue so the message can be retried
+            channel.nack(msg, false, true);
+        }
+    }, {
+        noAck: false
+    });
 }
+
+export { consumeResumeMessage };
