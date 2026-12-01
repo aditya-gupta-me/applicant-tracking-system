@@ -7,7 +7,8 @@
     "dev": "bun --watch run index.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
   },
   "peerDependencies": {
     "typescript": "^7"
@@ -15,6 +16,9 @@
   "dependencies": {
     "@repo/schema": "workspace:*",
     "amqplib": "^2.4.0",
+    "dotenv": "^18.0.10",
+    "openai": "^7.64.0",
+    "pdf-parse": "^2.4.5",
     "zod": "^4.6.7"
   }
 }
