@@ -14,6 +14,13 @@ enum JobType {
     Temporary = "TEMPORARY",
 }
 
+enum ProficiencyLevel {
+    Beginner = "BEGINNER",
+    Intermediate = "INTERMEDIATE",
+    Advanced = "ADVANCED",
+    Expert = "EXPERT",
+}
+
 
 type SkillOption = {
     id: string;
@@ -157,6 +164,73 @@ export const messageEventSchema = z.object({
     })
 });
 
+export const candidateContactSchema = z.object({
+    firstName: z.string(),
+    lastName: z.string().nullable(),
+    email: z.email(),
+    contactNumber: z.string().nullable(),
+    currentCity: z.string().nullable(),
+    socials: z.array(z.object({
+        platform: z.string(),
+        url: z.url()
+    })).nullable(),
+    professionalSummary: z.string().nullable()
+});
+
+export const candidateWorkExperienceSchema = z.object({
+    jobTitle: z.string(),
+    organizationName: z.string(),
+    organizationLocation: z.string(),
+    startDate: z.iso.date(),
+    endDate: z.iso.date().nullable(),
+    jobType: jobTypeSchema.nullable(),
+    jobDescription: z.array(z.string()),
+});
+
+export const candidateProjectSchema = z.object({
+    projectTitle: z.string(),
+    githubUrl: z.url().nullable(),
+    deployedUrl: z.url().nullable(),
+    startDate: z.iso.date().nullable(),
+    endDate: z.iso.date().nullable(),
+    projectDescription: z.string(),
+    technologiesUsed: z.array(z.string()),
+    otherUrls: z.array(z.url()).nullable()
+});
+
+export const candidateEducationSchema = z.object({
+    institutionName: z.string(),
+    institutionLocation: z.string().nullable(),
+    programmeName: z.string(),
+    major: z.string().nullable(),
+    minor: z.string().nullable(),
+    gpa: z.number().nullable(),
+    startDate: z.iso.date().nullable(),
+    endDate: z.iso.date().nullable(),
+    relevantCoursework: z.array(z.string()),
+    awardsAndAchievement: z.array(z.string())
+});
+
+export const proficiencyLevelSchema = z.enum(ProficiencyLevel);
+
+export const candidateSkillSchema = z.object({
+    skills: z.array(z.object({
+        skillName: z.string(),
+        proficiencyLevel: proficiencyLevelSchema.nullable(),
+        yearOfExperience: z.number().nullable(),
+        isPrimary: z.boolean().nullable()
+    }))
+});
+
+
+export const candidateSchema = z.object({
+    candidateContact: candidateContactSchema,
+    candidateWorkExperience: z.array(candidateWorkExperienceSchema),
+    candidateProject: z.array(candidateProjectSchema),
+    candidateEducation: z.array(candidateEducationSchema),
+    candidateSkills: candidateSkillSchema
+})
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type OrganizationInput = z.infer<typeof createOrganizationSchema>;
@@ -169,3 +243,4 @@ export type CreateSkillCategoryInput = z.infer<typeof createSkillCategorySchema>
 export type CreateSkillsInput = z.infer<typeof createSkillsSchema>;
 export type ApplyForJobInput = z.infer<typeof applyForJobSchema>;
 export type MessageEventInput = z.infer<typeof messageEventSchema>;
+export type CandidateInput = z.infer<typeof candidateSchema>;
