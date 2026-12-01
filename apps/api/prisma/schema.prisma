@@ -498,6 +498,7 @@ model OutboxEvent {
 
   attempts                      Int                 @default(0)
   nextAttemptAt                 DateTime?
+  lockedBy                      String?
   lockedUntil                   DateTime?
   lastError                     String?
 
