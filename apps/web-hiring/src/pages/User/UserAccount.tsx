@@ -55,7 +55,7 @@ export default function UserAccount() {
         return () => {
             isMounted = false;
         };
-    }, [])
+    }, [fetchOrganizationDetails, getTeamMembers])
     return (
         <>
         <UserProfileWithStats name={userData.name} organization={currentOrganization ?? 'Not assigned'} department='IT' role={role ?? 'Not assigned'} email={userData.email} imageUrl={userData.imageUrl} memberSince={userData.createdAt}/>

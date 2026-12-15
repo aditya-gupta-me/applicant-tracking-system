@@ -4,19 +4,20 @@ import { useAdminStore } from "@/store/useAdminStore";
 
 export function AdminStatusBootstrap() {
   const { data: session, isPending } = useSession();
+  const userId = session?.user.id;
 
   useEffect(() => {
     if (isPending) {
       return;
     }
 
-    if (!session) {
+    if (!userId) {
       useAdminStore.getState().setAdmin(null);
       return;
     }
 
     void useAdminStore.getState().checkAdminStatus();
-  }, [isPending, session?.user.id]);
+  }, [isPending, userId]);
 
   return null;
 }
