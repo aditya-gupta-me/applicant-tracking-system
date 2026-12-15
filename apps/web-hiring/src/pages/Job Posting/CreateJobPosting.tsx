@@ -66,22 +66,31 @@ export default function CreateJobPosting() {
         categoryName: skill.category.categoryName
     }));
 
-
-    async function loadSkill() {
-        const response = await api.get<{ skills: Skill[] }>('api/skill/get-skills');
-
-        setSkills(response.data.skills);
-        // console.log(response.data.skills);
-    }
-
     useEffect(() => {
         void getDepartments();
-        loadSkill();
-    }, [getDepartments]);
 
-    if (!user) {
-        return null;
-    }
+        let isMounted = true;
+
+        async function loadSkills() {
+            try {
+                const response = await api.get<{ skills: Skill[] }>('api/skill/get-skills');
+
+                if(isMounted) {
+                    setSkills(response.data.skills);
+                }
+
+                // console.log(response.data.skills);
+            } catch(error) {
+                console.error("Unable to load skills: ", error);
+            }
+        }
+
+        void loadSkills();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [getDepartments]);
 
     const {
         register,
@@ -157,6 +166,10 @@ export default function CreateJobPosting() {
             return;
         }
     }
+
+    if (!user) {
+        return null;
+    };
 
     return (
         <SidebarProvider>

@@ -20,7 +20,7 @@ export const useAdminStore = create<AdminState>((set) => ({
             const response = await api.get('api/organization/admin/is-admin');
 
             set({ admin: response.data.exists || null, isLoading: false });
-        } catch (error) {
+        } catch {
             set({ admin: null, isLoading: false });
         }
     }

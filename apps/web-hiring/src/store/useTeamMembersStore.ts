@@ -27,7 +27,7 @@ export const useTeamMembersStore = create<TeamMembersState>((set) => ({
             const response = await api.get('api/organization/team-members');
 
             set({ teamMembers: response.data.users || [], isLoading: false });
-        } catch (error) {
+        } catch {
             set({ teamMembers: [], isLoading: false })
         }
     }

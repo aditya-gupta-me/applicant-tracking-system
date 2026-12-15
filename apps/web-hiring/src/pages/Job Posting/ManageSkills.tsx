@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "../../lib/auth-client";
 import { ArrowLeft, BookOpen, Building2, CheckCircle2, LayoutDashboard, Plus, Tags } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -37,6 +37,16 @@ type ApiError = {
     error?: string;
 };
 
+async function fetchSkillCategories(): Promise<SkillCategory[]> {
+    const response = await api.get<{ skillCategories: SkillCategory[] }>("api/skill/get-skills-category");
+    return response.data.skillCategories;
+}
+
+async function fetchSkills(): Promise<Skill[]> {
+    const response = await api.get<{ skills: Skill[] }>("api/skill/get-skills");
+    return response.data.skills;
+}
+
 export default function ManageSkills() {
     const { data: session } = useSession();
     const user = session?.user;
@@ -51,40 +61,65 @@ export default function ManageSkills() {
     const [skillSubmitError, setSkillSubmitError] = useState("");
     const [skillSuccess, setSkillSuccess] = useState("");
 
-    const loadSkillCategories = useCallback(async () => {
+    async function refreshSkillCategories() {
         setCategoriesError("");
         setIsLoadingCategories(true);
 
         try {
-            const response = await api.get<{ skillCategories: SkillCategory[] }>("api/skill/get-skills-category");
-            setSkillCategories(response.data.skillCategories);
+            setSkillCategories(await fetchSkillCategories());
         } catch (error) {
             console.error("Unable to load skill categories:", error);
             setCategoriesError("We couldn't load skill categories. Please try again.");
         } finally {
             setIsLoadingCategories(false);
         }
-    }, []);
+    }
 
-    const loadSkills = useCallback(async () => {
+    async function refreshSkills() {
         setSkillsError("");
         setIsLoadingSkills(true);
 
         try {
-            const response = await api.get<{ skills: Skill[] }>("api/skill/get-skills");
-            setSkills(response.data.skills);
+            setSkills(await fetchSkills());
         } catch (error) {
             console.error("Unable to load skills:", error);
             setSkillsError("We couldn't load skills. Please try again.");
         } finally {
             setIsLoadingSkills(false);
         }
-    }, []);
+    }
 
     useEffect(() => {
-        void loadSkillCategories();
-        void loadSkills();
-    }, [loadSkillCategories, loadSkills]);
+        let isMounted = true;
+
+        fetchSkillCategories()
+            .then((categories) => {
+                if (isMounted) setSkillCategories(categories);
+            })
+            .catch((error) => {
+                console.error("Unable to load skill categories:", error);
+                if (isMounted) setCategoriesError("We couldn't load skill categories. Please try again.");
+            })
+            .finally(() => {
+                if (isMounted) setIsLoadingCategories(false);
+            });
+
+        fetchSkills()
+            .then((loadedSkills) => {
+                if (isMounted) setSkills(loadedSkills);
+            })
+            .catch((error) => {
+                console.error("Unable to load skills:", error);
+                if (isMounted) setSkillsError("We couldn't load skills. Please try again.");
+            })
+            .finally(() => {
+                if (isMounted) setIsLoadingSkills(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const {
         register,
@@ -130,7 +165,7 @@ export default function ManageSkills() {
                 createdAt: new Date()
             });
             reset({ categoryName: "", description: "", createdAt: new Date() });
-            await loadSkillCategories();
+            await refreshSkillCategories();
             setCategorySuccess("Category added to your skill library.");
         } catch(error) {
             console.error("ERROR: ", error);
@@ -149,7 +184,7 @@ export default function ManageSkills() {
                 categoryId: data.categoryId
             });
             resetSkill({ name: "", isActive: true, createdAt: new Date(), categoryId: "" });
-            await Promise.all([loadSkills(), loadSkillCategories()]);
+            await Promise.all([refreshSkills(), refreshSkillCategories()]);
             setSkillSuccess("Skill added to your library.");
         } catch(error) {
             console.error("ERROR: ", error);
