@@ -78,7 +78,7 @@ jobPostingRouter.post('/create', protectedRoute, async (req: Request, res: Respo
                 error: body.error.message
             });
         }
-        const tx = await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
             const job = await tx.job.create({
                 data: {
                     title: body.data.title,

@@ -32,25 +32,30 @@ export default function UserAccount() {
 
     // console.log('Org: ', details);
 
-    async function getUserDetails() {
-        try {
-            const response = await api.get('api/user/get-details');
-
-            if(response.status === 200) {
-                setUserData(response.data.user);
-            }
-
-        } catch(error) {
-            console.error("ERROR: ", error);
-            return;
-        }
-    }
-
     useEffect(() => {
-        getUserDetails();
+        let isMounted = true;
+
+        async function getUserDetails() {
+            try {
+                const response = await api.get<{ user: UserDataResponse }>('api/user/get-details');
+
+                if (isMounted && response.status === 200) {
+                    setUserData(response.data.user);
+                }
+            } catch (error) {
+                console.error("ERROR: ", error);
+                return;
+            }
+        }
+
+        void getUserDetails();
         getTeamMembers();
         fetchOrganizationDetails();
-    }, [])
+
+        return () => {
+            isMounted = false;
+        };
+    }, [fetchOrganizationDetails, getTeamMembers])
     return (
         <>
         <UserProfileWithStats name={userData.name} organization={currentOrganization ?? 'Not assigned'} department='IT' role={role ?? 'Not assigned'} email={userData.email} imageUrl={userData.imageUrl} memberSince={userData.createdAt}/>

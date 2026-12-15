@@ -1,6 +1,5 @@
-import { StrictMode, useEffect } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { useSession } from './lib/auth-client.ts'
 import './index.css'
 import App from './App.tsx'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
@@ -13,9 +12,7 @@ import OnboardingOrganization from './pages/Onboarding/OnboardingOrganization.ts
 import CreateOrganization from './pages/Onboarding/CreateOrganization.tsx'
 import JoinOrganization from './pages/Onboarding/JoinOrganization.tsx'
 import { NoOrganizationRequiredLayout } from './components/layout/NoOrganizationRequiredLayout.tsx'
-import { useOrganizationStore } from './store/useOrganizationStore.ts'
 import InviteMember from './pages/Admin/InviteUser.tsx'
-import { useAdminStore } from './store/useAdminStore.ts'
 import { AdminLayout } from './components/layout/AdminLayout.tsx'
 import Organization from './pages/Organization.tsx'
 import UpdateOrganization from './pages/Admin/UpdateOrganization.tsx'
@@ -25,44 +22,9 @@ import ManageSkills from './pages/Job Posting/ManageSkills.tsx'
 import JobPosting from './pages/Job Posting/JobPosting.tsx'
 import CreateJobPosting from './pages/Job Posting/CreateJobPosting.tsx'
 import JobPostingDetail from './pages/Job Posting/JobPostingDetail.tsx'
+import { OrganizationStatusBootstrap } from './components/OrganizationStatusBootstrap.tsx'
+import { AdminStatusBootstrap } from './components/AdminStatusBootstrap.tsx'
 
-function OrganizationStatusBootstrap() {
-  const { data: session, isPending } = useSession();
-
-  useEffect(() => {
-    if (isPending) {
-      return;
-    }
-
-    if (!session) {
-      useOrganizationStore.getState().setOrganization(null);
-      return;
-    }
-
-    void useOrganizationStore.getState().checkOrganizationStatus();
-  }, [isPending, session?.user.id]);
-
-  return null;
-}
-
-function AdminStatusBootstrap() {
-  const { data: session, isPending } = useSession();
-
-  useEffect(() => {
-    if (isPending) {
-      return;
-    }
-
-    if (!session) {
-      useAdminStore.getState().setAdmin(null);
-      return;
-    }
-
-    void useAdminStore.getState().checkAdminStatus();
-  }, [isPending, session?.user.id]);
-
-  return null;
-}
 
 const router = createBrowserRouter([
   // Public Routes

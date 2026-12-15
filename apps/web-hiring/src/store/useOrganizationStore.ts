@@ -51,7 +51,7 @@ export const useOrganizationStore = create<OrganizationState>((set) => ({
             const response = await api.get('api/organization/user-exists-in-org');
 
             set({ organization: response.data.exists || null, isLoading: false });
-        } catch (error) {
+        } catch {
             set({ organization: null, isLoading: false });
         }
     }

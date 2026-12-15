@@ -10,11 +10,15 @@ export function randomShortId(length = 6): string {
     const bytes = crypto.randomBytes(length);
 
     for (const byte of bytes) {
-      if (byte >= 248) continue;
+      if (byte >= 248){
+        continue;
+      }
 
       result += ALPHABET[byte % 62];
 
-      if (result.length === length) break;
+      if (result.length === length) { 
+        break;
+      }
     }
   }
 

@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import eslintConfigPrettier from "eslint-config-prettier";
 import turboPlugin from "eslint-plugin-turbo";
 import tseslint from "typescript-eslint";
+import globals from "globals";
 
 /** @type {import("eslint").Linter.Config[]} */
 export const apiConfig = [
@@ -20,12 +21,16 @@ export const apiConfig = [
         process: "readonly",
         __dirname: "readonly",
         console: "readonly",
+        ...globals.node,
       },
     },
     rules: {
       "turbo/no-undeclared-env-vars": "warn",
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
-      "no-console": "off", // Prod-Ready(error): Keep off or set to 'warn' based on your API logging preference
+      "no-console": "off", // Prod-Ready(error): Keep off or set to 'warn' based on your API logging preference,
+      "no-undef": "error",
+      "eqeqeq": ["error", "always"],
+      "curly": ["error", "all"],
     },
   },
   {

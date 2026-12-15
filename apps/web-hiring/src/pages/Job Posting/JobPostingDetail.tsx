@@ -33,22 +33,27 @@ export default function JobPostingDetail() {
 
     useEffect(() => {
         if (!jobId) {
-            setError("This job posting could not be found.");
-            setIsLoading(false);
             return;
         }
 
         let isMounted = true;
         api.get<{ job: JobPosting }>(`api/job-posting/get/${jobId}`)
             .then((response) => {
-                if (isMounted) setJob(response.data.job);
+                if (isMounted) {
+                    setError(null);
+                     setJob(response.data.job);
+                }
             })
             .catch((requestError) => {
                 console.error("Unable to load job posting:", requestError);
-                if (isMounted) setError("We couldn't load this job posting.");
+                if (isMounted) {
+                    setError("We couldn't load this job posting.");
+                }
             })
             .finally(() => {
-                if (isMounted) setIsLoading(false);
+                if (isMounted) {
+                    setIsLoading(false);
+                }
             });
 
         return () => {
@@ -56,7 +61,12 @@ export default function JobPostingDetail() {
         };
     }, [jobId]);
 
-    if (!user) return null;
+    if (!user) {
+        return null;
+    }
+
+    const displayError = !jobId ? "This job posting could not be found." : error;
+    const showLoading = Boolean(jobId) && isLoading;
 
     return (
         <SidebarProvider>
@@ -71,8 +81,10 @@ export default function JobPostingDetail() {
                 <main className="flex-1 bg-muted/30 px-5 py-8 md:px-8 md:py-12">
                     <div className="mx-auto max-w-4xl">
                         <Button variant="ghost" render={<Link to="/job-posting" />} nativeButton={false}><ArrowLeft /> Back to job postings</Button>
-                        {isLoading ? <p className="mt-8 text-sm text-muted-foreground">Loading job posting...</p> : error ? (
-                            <p className="mt-8 text-sm text-destructive" role="alert">{error}</p>
+                        {showLoading ? (
+                            <p className="mt-8 text-sm text-muted-foreground">Loading job posting...</p>
+                        ) : displayError ? (
+                            <p className="mt-8 text-sm text-destructive" role="alert">{displayError}</p>
                         ) : job ? (
                             <article className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
                                 <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><BriefcaseBusiness /></div>

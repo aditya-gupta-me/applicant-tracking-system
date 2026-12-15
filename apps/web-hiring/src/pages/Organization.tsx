@@ -53,7 +53,7 @@ export default function Organization() {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [setOrganizationDetails]);
 
     useEffect(() => {
         void getDepartments();
