@@ -9,7 +9,7 @@
     },
     "lint": {
       "dependsOn": ["^lint"],
-      "inputs": ["src/**/*.ts", "eslint.config.js"]
+      "inputs": ["$TURBO_DEFAULT$"]
     },
     "check-types": {
       "dependsOn": ["^check-types"]
