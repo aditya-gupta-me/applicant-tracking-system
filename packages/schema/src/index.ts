@@ -14,6 +14,13 @@ enum JobType {
     Temporary = "TEMPORARY",
 }
 
+enum ProficiencyLevel {
+    Beginner = "BEGINNER",
+    Intermediate = "INTERMEDIATE",
+    Advanced = "ADVANCED",
+    Expert = "EXPERT",
+}
+
 
 type SkillOption = {
     id: string;
@@ -72,12 +79,12 @@ export const createOrganizationSchema = z.object({
     .refine((date) => date <= new Date(), {
         error: "Established date cannot be in the future"
     })
-})
+});
 
 export const inviteUserInOrganizationSchema = z.object({
     email: z.email("Please enter a valid email address"),
     role: z.enum(UserRole)
-})
+});
 
 export const updateOrganizationSchema = z.object({
     name: z.string().trim().min(1, "Organization name is required"),
@@ -85,15 +92,15 @@ export const updateOrganizationSchema = z.object({
     email: z.email("Please enter a valid email address"),
     website: z.url("Invalid URL layout"),
     establishedDate: z.coerce.date()
-})
+});
 
 export const createDepartmentSchema = z.object({
     name: z.string().trim().min(1, "Department name is required")
-})
+});
 
 export const getDepartmentsSchema = z.object({
     orgId: z.string().min(1, "Organization Id is required")
-})
+});
 
 const SelectedSkillSchema: z.ZodType<SelectedSkill> = z.object({
     id: z.string().trim().min(1, "Skill Id is required"),
@@ -119,20 +126,20 @@ export const createJobPostingSchema = z.object({
     type: jobTypeSchema,
     departmentId: z.string().trim().min(1, "Department ID is required"),
     selectedSkill: SelectedSkillSchema.array(),
-})
+});
 
 export const createSkillCategorySchema = z.object({
     categoryName: z.string().trim().min(1, "Skill category name is required"),
     description: z.string().trim().min(1, "Skill category description is missing").or(z.literal("")).optional(),
     createdAt: z.coerce.date()
-})
+});
 
 export const createSkillsSchema = z.object({
     name: z.string().trim().min(1, "Skill name is required"),
     isActive: z.boolean(),
     createdAt: z.coerce.date(),
     categoryId: z.string().trim().min(1, "Category ID is required")
-})
+});
 
 export const applyForJobSchema = z.object({
     name: z.string().trim().min(1, "Candidate name is required"),
@@ -145,6 +152,83 @@ export const applyForJobSchema = z.object({
                 .max(5 * 1024 * 1024, "File size must be 5MB or less.")
                 .mime("application/pdf", "Only PDF files are supported."),
     jobId: z.string()
+});
+
+export const messageEventSchema = z.object({
+    messageId: z.string(),
+    eventType: z.string(),
+    payload: z.object({
+        resumeId: z.string(),
+        extractionId: z.string(),
+        applicationId: z.string()
+    })
+});
+
+export const candidateContactSchema = z.object({
+    firstName: z.string(),
+    lastName: z.string().nullable(),
+    email: z.email(),
+    contactNumber: z.string().nullable(),
+    currentCity: z.string().nullable(),
+    socials: z.array(z.object({
+        platform: z.string(),
+        url: z.url()
+    })).nullable(),
+    professionalSummary: z.string().nullable()
+});
+
+export const candidateWorkExperienceSchema = z.object({
+    jobTitle: z.string(),
+    organizationName: z.string(),
+    organizationLocation: z.string(),
+    startDate: z.iso.date(),
+    endDate: z.iso.date().nullable(),
+    jobType: jobTypeSchema.nullable(),
+    jobDescription: z.array(z.string()),
+});
+
+export const candidateProjectSchema = z.object({
+    projectTitle: z.string(),
+    githubUrl: z.url().nullable(),
+    deployedUrl: z.url().nullable(),
+    startDate: z.iso.date().nullable(),
+    endDate: z.iso.date().nullable(),
+    projectDescription: z.string(),
+    technologiesUsed: z.array(z.string()),
+    otherUrls: z.array(z.url()).nullable()
+});
+
+export const candidateEducationSchema = z.object({
+    institutionName: z.string(),
+    institutionLocation: z.string().nullable(),
+    programmeName: z.string(),
+    major: z.string().nullable(),
+    minor: z.string().nullable(),
+    gpa: z.number().nullable(),
+    startDate: z.iso.date().nullable(),
+    endDate: z.iso.date().nullable(),
+    relevantCoursework: z.array(z.string()),
+    awardsAndAchievement: z.array(z.string())
+});
+
+export const proficiencyLevelSchema = z.enum(ProficiencyLevel);
+
+export const candidateSkillSchema = z.object({
+    skills: z.array(z.object({
+        skillName: z.string(),
+        proficiencyLevel: proficiencyLevelSchema.nullable(),
+        yearOfExperience: z.number().nullable(),
+        isPrimary: z.boolean().nullable()
+    }))
+});
+
+
+export const candidateSchema = z.object({
+    candidateContact: candidateContactSchema,
+    candidateWorkExperience: z.array(candidateWorkExperienceSchema),
+    candidateProject: z.array(candidateProjectSchema),
+    candidateEducation: z.array(candidateEducationSchema),
+    candidateSkills: candidateSkillSchema
 })
 
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -158,3 +242,5 @@ export type CreateJobPostingInput = z.infer<typeof createJobPostingSchema>;
 export type CreateSkillCategoryInput = z.infer<typeof createSkillCategorySchema>;
 export type CreateSkillsInput = z.infer<typeof createSkillsSchema>;
 export type ApplyForJobInput = z.infer<typeof applyForJobSchema>;
+export type MessageEventInput = z.infer<typeof messageEventSchema>;
+export type CandidateInput = z.infer<typeof candidateSchema>;

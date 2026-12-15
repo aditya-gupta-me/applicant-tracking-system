@@ -270,11 +270,11 @@ jobPostingRouter.post('/apply', upload.single("resume"), async (req: Request, re
             const resume = await tx.applicationResume.create({
                 data: {
                     applicationId: application.id,
-                    storageKey: `${req.file?.destination}/${req.file?.originalname}`,
+                    storageKey: `${req.file?.filename}`,
                     originalFileName: req.file!.originalname,
                     mimeType: req.file!.mimetype,
                     sizeBytes: req.file!.size,
-                    version: 1
+                    version: 1,
                 }
             })
 
