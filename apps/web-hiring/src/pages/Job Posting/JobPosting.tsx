@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSession } from "../../lib/auth-client";
-import { BriefcaseBusiness, Building2, LayoutDashboard, Plus } from "lucide-react";
+import { BriefcaseBusiness, Building2, FileUser, LayoutDashboard, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -93,8 +93,14 @@ export default function JobPosting() {
                         ) : jobPostings.length > 0 ? (
                             <div className="mt-8 grid gap-4 md:grid-cols-2">
                                 {jobPostings.map((job) => (
-                                    <Link key={job.id} to={`/job-posting/${job.id}`} className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                                    <div key={job.id} className="relative">
+                                        <Link
+                                            to={`/job-posting/${job.id}`}
+                                            aria-label={`View details for ${job.title}`}
+                                            className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                        />
                                         <JobPostingCard
+                                            className="pb-20"
                                             job={{
                                                 ...job,
                                                 departmentName: job.department.name,
@@ -105,7 +111,16 @@ export default function JobPosting() {
                                                 })),
                                             }}
                                         />
-                                    </Link>
+                                        <Button
+                                            className="absolute bottom-5 right-6 z-10"
+                                            variant="outline"
+                                            render={<Link to={`/job-posting/${job.id}/applications`} />}
+                                            nativeButton={false}
+                                        >
+                                            <FileUser aria-hidden="true" />
+                                            View applications
+                                        </Button>
+                                    </div>
                                 ))}
                             </div>
                         ) : (

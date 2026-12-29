@@ -12,7 +12,7 @@ import {
 } from "@repo/ui/components/sidebar"
 import { signOut } from "../lib/auth-client"
 import { Button } from "@repo/ui/components/button"
-import { BriefcaseBusiness, Building2, ChevronDown, LayoutDashboard, LogOut, UserPlus, UserRound } from "lucide-react"
+import { BriefcaseBusiness, Building2, ChevronDown, LayoutDashboard, LogOut, UserPlus, UserRound, FileUser } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useRef, useState } from "react"
 import { useAdminStore } from "@/store/useAdminStore"
@@ -49,6 +49,7 @@ export function AppSidebar({ user, organizationName, items }: AppSidebarProps) {
     ...items,
     ...(admin ? [{ label: "Invite team members", href: "/invite-members", icon: UserPlus }] : []),
     { label: "Manage job postings", href: "/job-posting", icon: BriefcaseBusiness },
+    { label: "Applications", href: "/applications", icon: FileUser },
   ].filter((item, index, allItems) => allItems.findIndex((candidate) => candidate.href === item.href) === index)
 
   useEffect(() => {

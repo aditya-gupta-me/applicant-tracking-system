@@ -24,6 +24,9 @@ import CreateJobPosting from './pages/Job Posting/CreateJobPosting.tsx'
 import JobPostingDetail from './pages/Job Posting/JobPostingDetail.tsx'
 import { OrganizationStatusBootstrap } from './components/OrganizationStatusBootstrap.tsx'
 import { AdminStatusBootstrap } from './components/AdminStatusBootstrap.tsx'
+import Application from './pages/Applications/Applications.tsx'
+import JobApplications from './pages/Applications/JobApplications.tsx'
+import CandidateProfile from './pages/Applications/CandidateProfile.tsx'
 
 
 const router = createBrowserRouter([
@@ -108,12 +111,24 @@ const router = createBrowserRouter([
         element: <JobPostingDetail/>
       },
       {
+        path: '/job-posting/:jobId/applications',
+        element: <JobApplications/>
+      },
+      {
+        path: '/job-posting/:jobId/applications/:candidateId',
+        element: <CandidateProfile/>
+      },
+      {
         path: '/job-posting/create',
         element: <CreateJobPosting/>
       },
       {
         path: '/skills/manage',
         element: <ManageSkills/>
+      },
+      {
+        path: '/applications',
+        element: <Application/>
       }
     ]
   }

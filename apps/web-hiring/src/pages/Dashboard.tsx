@@ -17,6 +17,18 @@ export default function Dashboard() {
 
     const firstName = user.name.trim().split(" ")[0] || "there";
 
+
+    const getCurrentDate = () => {
+        const currentDate = new Date();
+
+        const dayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
+        const month = currentDate.toLocaleDateString('en-US', { month: 'long' });
+        const date = currentDate.getDate();
+        const year = currentDate.getFullYear();
+
+        return `${dayName}, ${month} ${date}, ${year}`;
+    };
+
     return (
         <SidebarProvider>
             <AppSidebar
@@ -39,7 +51,7 @@ export default function Dashboard() {
                     <div className="mx-auto max-w-5xl">
                         <section className="relative overflow-hidden rounded-3xl bg-primary px-6 py-8 text-primary-foreground shadow-sm md:px-10 md:py-10">
                             <div className="relative z-10 max-w-2xl">
-                                <p className="mb-3 text-sm font-medium text-primary-foreground/70">Tuesday, September 29, 2026</p>
+                                <p className="mb-3 text-sm font-medium text-primary-foreground/70">{getCurrentDate()}</p>
                                 <h1 className="font-heading text-3xl font-semibold tracking-tight md:text-5xl">Good morning, {firstName}.</h1>
                                 <p className="mt-4 max-w-lg text-sm leading-6 text-primary-foreground/75 md:text-base">
                                     {admin
