@@ -10,6 +10,7 @@ import departmentRouter from "./routes/department";
 import skillsRouter from "./routes/skills";
 import jobPostingRouter from "./routes/job-posting";
 import publicJobRouter from "./routes/public-jobs";
+import applicationsRouter from "./routes/applications";
 
 const app: Application = express();
 const PORT: number = process.env.PORT;
@@ -68,6 +69,9 @@ app.use('/api/job-posting', jobPostingRouter);
 
 // public job router
 app.use('/api/public/jobs', publicJobRouter);
+
+// applications router
+app.use('/api/applications', applicationsRouter);
 
 // base endpoint
 app.get('/', (req: Request, res: Response) => {

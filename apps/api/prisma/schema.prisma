@@ -240,8 +240,9 @@ model Job {
   userId          String
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  jobSkills       JobSkill[]
-  applications     Application[]
+  jobSkills               JobSkill[]
+  applications            Application[]
+  jobApplicationsStats    JobApplicationStats?
 
 
   @@index([organizationId])
@@ -266,6 +267,17 @@ model JobSkill {
   @@map("job_skill")
 }
 
+model JobApplicationStats {
+  id                          String      @id  @default(uuid())
+  totalApplications           Int         @default(0)
+  successfulResumeExtracted   Int         @default(0)
+
+  jobId                       String      @unique
+  job                         Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_applications_stats")
+}
+
 model Candidate {
   id                    String      @id  @default(uuid())
   firstName             String
@@ -280,6 +292,7 @@ model Candidate {
   candidateSocials      CandidateSocial[]     
   candidateExperiences  CandidateExperience[]
   candidateEducation    CandidateEducation[]
+  candidateProjects     CandidateProject[]
   candidateSkills       CandidateSkill[]
   applications           Application[]
 
@@ -308,6 +321,7 @@ model CandidateExperience {
   startDate           DateTime
   endDate             DateTime?
   location            String
+  jobType             JobType
   description         String[]
 
   candidateId         String
@@ -318,26 +332,45 @@ model CandidateExperience {
 }
 
 model CandidateEducation {
-  id                  String    @id @default(uuid())
-  institutionName     String
-  address             String?
-  programmeName       String
-  gpa                 Decimal?  @db.Decimal(4, 2)
-  startDate           DateTime?
-  endDate             DateTime?
-  major               String?
-  minor               String?
-  relevantCoursework  String[]
+  id                   String    @id @default(uuid())
+  institutionName      String
+  address              String?
+  programmeName        String
+  gpa                  Decimal?  @db.Decimal(4, 2)
+  startDate            DateTime?
+  endDate              DateTime?
+  major                String?
+  minor                String?
+  relevantCoursework   String[]
+  awardsAndAchievement String[]  @default([])
 
-  candidateId         String
-  candidate           Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId          String
+  candidate            Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
 
   @@index([candidateId])
   @@map("candidate_education")
 }
 
+model CandidateProject {
+  id                  String    @id @default(uuid())
+  title               String
+  description         String
+  startDate           DateTime?
+  endDate             DateTime?
+  technologiesUsed    String
+  gitHubUrl           String?
+  deployedUrl         String?
+  otherUrls           String[]
+
+  candidateId        String
+  candidate          Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_project")
+}
+
 model CandidateSkill {
   id                  String     @id @default(uuid())
+  skillName           String
   proficiencyLevel    ProficiencyLevel?
   yearOfExperience    Decimal?   @db.Decimal(4, 1)
   isPrimary           Boolean    @default(false)
@@ -348,11 +381,8 @@ model CandidateSkill {
   candidateId         String
   candidate           Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
 
-  skillId            String
-  skill               Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
-
-  @@unique([candidateId, skillId])
-  @@index([skillId])
+  @@unique([candidateId, skillName])
+  @@index([candidateId])
   @@map("candidate_skill")
 }
 
@@ -391,7 +421,6 @@ model Skill {
   organizationId      String
   organization        Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  candidateSkills     CandidateSkill[]
   jobSkills           JobSkill[]
 
   @@unique([organizationId, normalizedName])

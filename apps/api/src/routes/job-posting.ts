@@ -267,6 +267,21 @@ jobPostingRouter.post('/apply', upload.single("resume"), async (req: Request, re
                 }
             })
 
+            await tx.jobApplicationStats.upsert({
+                where: {
+                    jobId: body.data.jobId
+                },
+                create: {
+                    jobId: body.data.jobId,
+                    totalApplications: 1,
+                },
+                update: {
+                    totalApplications: {
+                        increment: 1,
+                    }
+                }
+            });
+
             const resume = await tx.applicationResume.create({
                 data: {
                     applicationId: application.id,

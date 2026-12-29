@@ -7,6 +7,7 @@ import { createOrganizationSchema, inviteUserInOrganizationSchema, updateOrganiz
 import { randomShortId } from "../utils/slugGenerator";
 import generateRandomSecretKey from "../utils/keyGen";
 import { sendEmail } from "../utils/emailService";
+import { findUserInOrg } from "../utils/findUserInOrg";
 
 const organizationRouter: Router = express.Router();
 
@@ -107,14 +108,16 @@ organizationRouter.get('/user-exists-in-org', protectedRoute, async (req: Reques
         })
     }
 
-    const userExists = await prisma.organizationMember.findFirst({
-        where: {
-            userId: userId,
-        }
-    })
+    // const userExists = await prisma.organizationMember.findFirst({
+    //     where: {
+    //         userId: userId,
+    //     }
+    // });
+
+    const userExists = await findUserInOrg(userId);
 
     return res.status(200).json({
-        exists: Boolean(userExists)
+        exists: userExists
     })
 })
 

@@ -2,8 +2,7 @@ import express, { Router, Request, Response} from 'express'
 import { prisma } from '../lib/prisma'
 import { protectedRoute } from '../middleware/auth.middleware';
 import z from 'zod';
-import { createSkillCategorySchema, createSkillsSchema } from '@repo/schema';
-import { normalizeSkillName } from '../utils/normalizeName';
+import { createSkillCategorySchema, createSkillsSchema, normalizeSkillName } from '@repo/schema';
 
 const skillsRouter: Router = express.Router();
 
