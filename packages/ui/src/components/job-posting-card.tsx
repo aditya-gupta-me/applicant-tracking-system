@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, CalendarDays, MapPin } from "lucide-react";
+import { cn } from "cn";
 import type { JobPostingCardData, JobTypeValue } from "@repo/schema";
 
 const jobTypeLabels: Record<JobTypeValue, string> = {
@@ -18,11 +19,12 @@ function formatDate(value: string | null) {
 
 type JobPostingCardProps = {
   job: JobPostingCardData;
+  className?: string;
 };
 
-export function JobPostingCard({ job }: JobPostingCardProps) {
+export function JobPostingCard({ job, className }: JobPostingCardProps) {
   return (
-    <article className="rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md">
+    <article className={cn("rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md", className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <BriefcaseBusiness aria-hidden="true" className="size-5" />
