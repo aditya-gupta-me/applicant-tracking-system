@@ -141,6 +141,15 @@ export const createSkillsSchema = z.object({
     categoryId: z.string().trim().min(1, "Category ID is required")
 });
 
+export const applicationsStatsSchema = z.object({
+    jobId: z.string(),
+});
+
+export const candidateProfileSchema = z.object({
+    jobId: z.string().trim().min(1, "Job ID is required"),
+    candidateId: z.string().trim().min(1, "Candidate ID is required"),
+});
+
 export const applyForJobSchema = z.object({
     name: z.string().trim().min(1, "Candidate name is required"),
     email: z.email("Please enter a valid email"),
@@ -244,3 +253,7 @@ export type CreateSkillsInput = z.infer<typeof createSkillsSchema>;
 export type ApplyForJobInput = z.infer<typeof applyForJobSchema>;
 export type MessageEventInput = z.infer<typeof messageEventSchema>;
 export type CandidateInput = z.infer<typeof candidateSchema>;
+export type ApplicationsStatsInput = z.infer< typeof applicationsStatsSchema>;
+export type CandidateProfileInput = z.infer<typeof candidateProfileSchema>;
+
+export { normalizeSkillName, normalizeJobTitle } from "./normalizeName.ts";
