@@ -1,46 +1,54 @@
 import type { OutboxEvent } from "../../../api/src/generated/prisma/client";
-import { publishMessage } from "../infrastructure/rabbitmq";
+import { publishMessage, resolveQueueForEventType } from "../infrastructure/rabbitmq";
 import { claimPendingEvents, getPendingEvents, markAsPublished, scheduleRetry } from "./outbox.repository";
 
+let isDispatching = false;
+
 async function dispatchOutboxEvents() {
-
-    const pendingEvents = await getPendingEvents();
-
-    console.log('Unpublished events:', pendingEvents.length);
-    console.log(pendingEvents);
-
-
-    const events: OutboxEvent[] | null = await claimPendingEvents();
-
-    if(events === null) {
-        console.log('ERROR: Outbox Events are null.');
-
+    if (isDispatching) {
         return;
     }
 
-    console.log('Claimed events: ', events.length);
+    isDispatching = true;
+    try {
+        const pendingEvents = await getPendingEvents();
 
-    for(const event of events) {
+        console.log('Unpublished events:', pendingEvents.length);
+        console.log(pendingEvents);
 
-        try {
-            console.log('Payload: ', {
-        message: event.id,
-                eventType: event.eventType,
-                payload: event.payload
-    });
+        const events: OutboxEvent[] | null = await claimPendingEvents();
 
-            await publishMessage("resume_extraction", {
-                messageId: event.id,
-                eventType: event.eventType,
-                payload: event.payload
-            })
-
-            await markAsPublished(event.id);
-        } catch(error) {
-            console.error("ERROR: ");
-            await scheduleRetry(event.id, error);
+        if (events === null) {
+            console.log('ERROR: Outbox Events are null.');
+            return;
         }
-        
+
+        console.log('Claimed events: ', events.length);
+
+        for (const event of events) {
+            try {
+                const queue = resolveQueueForEventType(event.eventType);
+                console.log('Dispatching event:', {
+                    messageId: event.id,
+                    eventType: event.eventType,
+                    queue,
+                    payload: event.payload
+                });
+
+                await publishMessage(queue, {
+                    messageId: event.id,
+                    eventType: event.eventType,
+                    payload: event.payload
+                });
+
+                await markAsPublished(event.id);
+            } catch (error) {
+                console.error(`ERROR dispatching outbox event ${event.id}:`, error);
+                await scheduleRetry(event.id, error);
+            }
+        }
+    } finally {
+        isDispatching = false;
     }
 }
 

@@ -52,20 +52,26 @@ async function markAsPublished(eventId: string) {
             id: eventId
         },
         data: {
-            publishedAt: new Date()
+            publishedAt: new Date(),
+            lockedBy: null,
+            lockedUntil: null,
+            lastError: null
         }
     });
 
     return published;
 }
 
-async function scheduleRetry(eventId: string, error: any | unknown) {
+async function scheduleRetry(eventId: string, error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
     const nextSchedule = await prisma.outboxEvent.update({
         where: {
             id: eventId
         },
         data: {
-            lastError: error,
+            lastError: errorMessage,
+            lockedBy: null,
+            lockedUntil: null,
             nextAttemptAt: new Date(Date.now() + 5 * 60 * 1000),
         }
     });

@@ -1,4 +1,5 @@
 import { consumeResumeMessage } from "./src/consumers/resume-parse.consumer";
+import { QUEUES } from "./src/infrastructure/rabbitmq";
 import { dispatchOutboxEvents } from "./src/outbox/outbox.dispatcher";
 
 
@@ -13,9 +14,9 @@ async function main() {
     console.log('Outbox dispatcher scheduled (every 5s).');
 
     // 2. Start consuming messages from the resume_extraction queue
-    console.log('Starting resume_extraction consumer...');
-    await consumeResumeMessage("resume_extraction");
-    console.log('Consumer is listening on queue: resume_extraction');
+    console.log(`Starting ${QUEUES.RESUME_MAIN} consumer...`);
+    await consumeResumeMessage(QUEUES.RESUME_MAIN);
+    console.log(`Consumer is listening on queue: ${QUEUES.RESUME_MAIN}`);
 }
 
 main();
